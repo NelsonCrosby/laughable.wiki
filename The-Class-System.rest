@@ -1,0 +1,91 @@
+Laughable has a small and flexible class system. It is simple to use, and is
+highly consistent between Lua and C.
+
+The Laughable class system is entirely mixin-based [#mixin-inherit]_. When
+creating a new class, the methods and properties of its parents are *copied*
+into the class table.
+
+.. ..... 1 ....... 2 ....... 3 ....... 4 ....... 5 ....... 6 ....... 7 ....... |
+   This column guide exists to help with formatting when using GHWiki directly
+
+.. [#mixin-inherit] The rationale behind this is that you don't create new
+   classes all that often (only really at program load), whereas you do
+   perform member access all the time - therefore, it would be better to do
+   more work when creating the class (iterate over properties/methods and
+   copy them over) and less work when accessing properties (avoid having to
+   ``__index`` on multiple metatables before succeeding). There is a chance
+   that this ends up doing more harm than good, in which case I will switch
+   to a slightly different inheritance style for the first parent class
+   (though multiple inheritance will still be mixin-style).
+
+
+[Lua] The ``new`` interface
+===========================
+
+.. highlight:: lua
+
+Laughable exposes the global value ``new`` to Lua code. This value can also
+be retrieved using ``require('class')``, however there is no issue in using
+the global ``new``.
+
+``new(cls)``
+  Calling the ``new`` value with a class will return a bound constructor.
+  This is the standard way of creating a new object of a given type. For
+  example::
+
+    local Foo_ctor = new(Foo)
+    local foo = Foo_ctor('bar', 2, true, { baz = 'boo' })
+
+  Note, however, that the normal usage is to call the constructor directly
+  out of the ``new()`` call::
+
+    local foo = new(Foo)('bar', ...)
+
+  This is simply returning a special property on the class. It would
+  be equivalent to ``cls[new._ctor]``, if ``new._ctor`` were to exist
+  (presently, the exact value can only be referenced internally from
+  the file implementing ``new``).
+
+``new.class(parents...)``
+  This function creates a new class and returns it. The returned class has
+  the methods and properties from each of ``parents`` (the left-most parent
+  has higher precedence). Methods may then be defined on the returned value.
+  Once the class is exported, the methods and properties on the class are
+  expected to remain constant (which is to say - please add all your methods
+  only at import time).
+
+  Typical usage is like so::
+
+    local Foo = new.class()
+
+    function Foo:init(bar)     -- Initialiser
+        self.bar = bar
+    end
+
+    function Foo:say()
+        return self.bar
+    end
+
+    local foo = new(Foo)('boo')
+    print(foo:say())           --> boo
+
+  Note that the initialiser is not compulsory - you can omit it if you do not
+  need any initialisation, or if you simply wish to use the parent's. Note
+  that the *constructor* (which is responsible for creating the instance)
+  currently cannot be customised from Lua.
+
+  An example with inheritance::
+
+    local Bar = new.class(Foo) -- Inherits from Foo
+
+    function Bar:init()
+        -- This pattern is easy to derive from Lua's : operator.
+        -- The same pattern can be used to call any method on the
+        -- named parent class, and will work for any parent.
+        Foo.init(self, 'BAR BAR BAR BAR')
+    end
+
+    print(new(Bar)():say())    --> BAR BAR BAR BAR
+
+.. ..... 1 ....... 2 ....... 3 ....... 4 ....... 5 ....... 6 ....... 7 ....... |
+   This column guide exists to help with formatting when using GHWiki directly
