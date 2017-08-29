@@ -1,3 +1,4 @@
 - [Home](.)
   - [Getting Classy](The-Class-System)
     - [[Lua] `new`](The-Class-System#lua-the-new-interface)
+    - [[C] `laf/class.h`](The-Class-System#c-the-lafclassh-interface)
