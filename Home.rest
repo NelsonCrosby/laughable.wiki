@@ -1,0 +1,6 @@
+Laughable is a prototype app framework for Lua. It endeavours to provide
+a platform that facilitates high-quality desktop and mobile applications
+(perhaps also web in the future... maybe).
+
+.. ..... 1 ....... 2 ....... 3 ....... 4 ....... 5 ....... 6 ....... 7 ....... |
+   This column guide exists to help with formatting when using GHWiki directly
