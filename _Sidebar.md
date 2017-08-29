@@ -1,2 +1,3 @@
 - [Home](.)
   - [Getting Classy](The-Class-System)
+    - [[Lua] `new`](The-Class-System#lua-the-new-interface)
