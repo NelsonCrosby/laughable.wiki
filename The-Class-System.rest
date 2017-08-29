@@ -5,6 +5,8 @@ The Laughable class system is entirely mixin-based [#mixin-inherit]_. When
 creating a new class, the methods and properties of its parents are *copied*
 into the class table.
 
+.. contents:: **Contents**
+
 .. ..... 1 ....... 2 ....... 3 ....... 4 ....... 5 ....... 6 ....... 7 ....... |
    This column guide exists to help with formatting when using GHWiki directly
 
@@ -86,6 +88,37 @@ the global ``new``.
     end
 
     print(new(Bar)():say())    --> BAR BAR BAR BAR
+
+.. ..... 1 ....... 2 ....... 3 ....... 4 ....... 5 ....... 6 ....... 7 ....... |
+   This column guide exists to help with formatting when using GHWiki directly
+
+
+[C] The ``laf/class.h`` interface
+=================================
+
+.. highlight:: c
+
+Laughable also exposes a C interface to the class system. The API is exposed
+in ``laf/class.h``. Like all C interfaces to Lua constructs, these functions
+operate on a Lua stack (see the
+`Lua 5.3 Reference Manual (§4) <https://www.lua.org/manual/5.3/manual.html#4>`_).
+
+The API exposed here is *the* implementation of this system. The ``new``
+interface used from Lua is a trivial wrapper over the C interface.
+
+``void laf_ctor(lua_State *L, int clsidx)``
+  Gets the constructor for the class at clsidx.
+
+``void laf_class(lua_State *L, int ctoridx, int nparents, luaL_Reg methods[], int nup)``
+  Creates a new class.
+
+``void laf_new(lua_State *L, int clsidx, int nargs)``
+  Instantiates the class. Variants exist allowing yields and for catching
+  errors.
+
+``void lua_callm(lua_State *L, int oidx, int nargs, int nret)``
+  Calls a method on the object. Variants exist to select the method in various
+  ways, and to allow yields and catching errors.
 
 .. ..... 1 ....... 2 ....... 3 ....... 4 ....... 5 ....... 6 ....... 7 ....... |
    This column guide exists to help with formatting when using GHWiki directly
